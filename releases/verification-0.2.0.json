@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "package": "cn.bijian.assistant",
+  "versionCode": 2,
+  "build": "assembleDebug successful",
+  "signature": "verified; same signer as delivered 0.1.0",
+  "unit_tests": {
+    "tests": 17,
+    "failures": 0,
+    "errors": 0
+  },
+  "test_suites": [
+    {
+      "name": "cn.bijian.assistant.CalibrationEngineTest",
+      "tests": 13
+    },
+    {
+      "name": "cn.bijian.assistant.CoreTest",
+      "tests": 4
+    }
+  ],
+  "lint": "0 errors, 1 warnings",
+  "device_testing": "Not performed; no connected Android tablet",
+  "calibration": "Labeled pen and palm sampling, size quantiles, mixed trial, explicit apply, local per-profile metadata",
+  "cross_app_filtering": false,
+  "artifacts": {
+    "PenTip-0.2.0-debug.apk": {
+      "bytes": 104971,
+      "sha256": "40594bf9b1352943d9f03fb6376daed1a9f7d473258bda1920bc142893e0fb5a"
+    },
+    "PenTip-0.2.0-source.zip": {
+      "bytes": 80990,
+      "sha256": "75d358967023f70d49274566a170aa352114a2edaad7640b98cfad00962f6503"
+    }
+  }
+}

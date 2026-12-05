@@ -1,0 +1,26 @@
+{
+  "version": "0.1.0",
+  "package": "cn.bijian.assistant",
+  "build": "assembleDebug successful",
+  "apk_signature": "apksigner verify successful, v2 signature",
+  "unit_tests": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0
+  },
+  "lint": "0 errors, 1 warnings",
+  "remaining_lint_warning": "OldTargetApi: targetSdk 35; not migrated to Android 16 target behavior",
+  "device_testing": "Not performed: no Android device connected and no emulator installed",
+  "scope": "UI, local profiles, movable bounded floating controls, size filter inside test canvas only",
+  "cross_app_filtering": false,
+  "artifacts": {
+    "PenTip-0.1.0-debug.apk": {
+      "bytes": 79558,
+      "sha256": "08c12e1e2ebcb343012737481dc05ec5f99828737ec87c91eb821aab737dca05"
+    },
+    "PenTip-0.1.0-source.zip": {
+      "bytes": 68334,
+      "sha256": "b35e50d37fcfbb97b34955a0ec209774184b01d2f3360583546c1427a1c0c309"
+    }
+  }
+}

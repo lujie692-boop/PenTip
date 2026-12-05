@@ -1,0 +1,12 @@
+<resources>
+    <style name="PenThemeBase" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#708C61</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#F6F4EE</item>
+        <item name="android:navigationBarColor">#708C61</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#F6F4EE</item>
+    </style>
+    <style name="AppTheme" parent="PenThemeBase" />
+</resources>

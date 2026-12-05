@@ -1,0 +1,7 @@
+<resources>
+    <style name="AppTheme" parent="PenThemeBase">
+        <item name="android:navigationBarColor">#F6F4EE</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>

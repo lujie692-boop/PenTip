@@ -1,0 +1,41 @@
+{
+  "algorithm": "Experimental fixed-rule temporal multi-contact classifier; scores are not probabilities.",
+  "version": "0.3.0",
+  "physicalDeviceTested": false,
+  "scope": "Only own test and calibration preview canvases; no cross-app input filtering.",
+  "tests": [
+    {
+      "tests": 16,
+      "failures": 0,
+      "suite": "cn.bijian.assistant.CalibrationEngineTest",
+      "errors": 0
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "suite": "cn.bijian.assistant.CoreTest",
+      "errors": 0
+    },
+    {
+      "tests": 26,
+      "failures": 0,
+      "suite": "cn.bijian.assistant.MultiTouchRecognizerTest",
+      "errors": 0
+    }
+  ],
+  "package": "cn.bijian.assistant",
+  "apkSha256": "119E58D3DB21E8186779887E19AF4BCDEE97225446B860686626C10EC5B86643",
+  "build": "assembleDebug testDebugUnitTest lintDebug: passed",
+  "emulatorTested": false,
+  "signingCertificateSha256": "555040328a8c677d50225249b4e65df0b410aff5cc3d547616f3d5b1debbc378",
+  "lintWarnings": [
+    "OldTargetApi"
+  ],
+  "verifiedAt": "2026-12-05T12:14:05.8254777+08:00",
+  "lintErrors": 0,
+  "calibration": "Size baseline plus manual mixed-writing confirmation; not ML training.",
+  "apkSignatureVerified": true,
+  "versionCode": 3,
+  "totalTests": 46.0,
+  "sourceSha256": "53BF95DEF3709545F68CAD7EB97F046B90B53566F1A51273D0E9A7210D486862"
+}
