@@ -1,0 +1,60 @@
+{
+  "apkSha256": "B06CB83CADE6CA22D8B56675492C17DA5061186D382B6652EBFC110EA892FC5F",
+  "signingCertificateSha256": "555040328a8c677d50225249b4e65df0b410aff5cc3d547616f3d5b1debbc378",
+  "sourceSha256": "7B6B861EFF3305E60D29917F033D40289094DAA0302F2AE892273F6D96690DBF",
+  "version": "0.4.0",
+  "totalTests": 86.0,
+  "physicalDeviceTested": false,
+  "verifiedAt": "2026-12-05T15:20:05.9084223+08:00",
+  "apkSignatureVerified": true,
+  "modelTraining": false,
+  "lintErrors": 0,
+  "lintWarnings": [
+    "OldTargetApi"
+  ],
+  "versionCode": 4,
+  "tests": [
+    {
+      "errors": 0,
+      "suite": "cn.bijian.assistant.CalibrationEngineTest",
+      "failures": 0,
+      "tests": 16
+    },
+    {
+      "errors": 0,
+      "suite": "cn.bijian.assistant.CoreTest",
+      "failures": 0,
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "suite": "cn.bijian.assistant.MultiTouchRecognizerTest",
+      "failures": 0,
+      "tests": 26
+    },
+    {
+      "errors": 0,
+      "suite": "cn.bijian.assistant.PalmRegionTrackerTest",
+      "failures": 0,
+      "tests": 14
+    },
+    {
+      "errors": 0,
+      "suite": "cn.bijian.assistant.RegionalRecognitionTest",
+      "failures": 0,
+      "tests": 18
+    },
+    {
+      "errors": 0,
+      "suite": "cn.bijian.assistant.TouchHistoryTest",
+      "failures": 0,
+      "tests": 8
+    }
+  ],
+  "calibration": "Size baseline and manual mixed-writing confirmation.",
+  "package": "cn.bijian.assistant",
+  "scope": "Only own test and calibration canvases; no cross-app filtering.",
+  "build": "assembleDebug testDebugUnitTest lintDebug: passed",
+  "emulatorTested": false,
+  "algorithm": "Independent fixed-rule implementation: 240ms history/20ms resampling, neighbor evidence, bounded source-tracked palm regions with decay."
+}

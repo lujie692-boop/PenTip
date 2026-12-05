@@ -153,6 +153,26 @@ public final class MainActivity extends Activity {
             recognition.addView(Ui.text(this,"最多放行一个笔尖；模糊时暂缓，抬笔后已有触点不接替。轨迹预测只是辅助。",12,Ui.MUTED));
         }
 
+        if(draft.multiFeature) {
+            LinearLayout region=Ui.card(body);
+            Ui.sectionTitle(region,"hand","手掌区域记忆","持续手掌证据建立区域，断续小触点可关联");Ui.gap(region,10);
+            Switch memory=new Switch(this);memory.setText("启用手掌区域记忆");memory.setChecked(draft.regionMemory);
+            memory.setOnCheckedChangeListener((b,on)->{draft.regionMemory=on;markDirty();render();});region.addView(memory);
+            if(draft.regionMemory) {
+                Ui.gap(region,10);region.addView(Ui.text(this,"外围关联范围：较大会覆盖更多断续触点，也更容易影响邻近笔尖。",12,Ui.MUTED));
+                int margin=draft.regionMarginDp<=12?0:draft.regionMarginDp<=24?1:2;
+                region.addView(Ui.segments(this,new String[]{"12 dp","24 dp","36 dp"},margin,
+                    i->{draft.regionMarginDp=new int[]{12,24,36}[i];markDirty();}));
+                Ui.gap(region,10);region.addView(Ui.text(this,"手掌证据消失后的保留时间",12,Ui.MUTED));
+                int memoryTime=draft.regionMemoryMs<=350?0:draft.regionMemoryMs<=700?1:2;
+                region.addView(Ui.segments(this,new String[]{"350 ms","700 ms","1200 ms"},memoryTime,
+                    i->{draft.regionMemoryMs=new int[]{350,700,1200}[i];markDirty();}));
+                Switch debug=new Switch(this);debug.setText("试写时显示区域");debug.setChecked(draft.showPalmRegions);
+                debug.setOnCheckedChangeListener((b,on)->{draft.showPalmRegions=on;markDirty();});region.addView(debug);
+                region.addView(Ui.text(this,"灰色实框是记忆核心，虚框是关联范围；区域只提供判断依据。短点与缓慢起笔仍可能漏判。",12,Ui.MUTED));
+            }
+        }
+
         LinearLayout calibration=Ui.card(body);
         String calibrationInfo=draft.calibratedAt>0?
             (draft.calibrationSizeSeparated?"上次推荐 ":"大小重叠 · 参考 ")+draft.calibratedThreshold+" dp"+((draft.threshold!=draft.calibratedThreshold||draft.strength!=1)?" · 已微调":"")+
@@ -197,7 +217,7 @@ public final class MainActivity extends Activity {
         Ui.sectionTitle(test,"pen","试写与触点检测","观察触点状态、大小与识别评分"); Ui.gap(test,10);
         test.addView(Ui.button(this,"进入试写",false,()->navigate("test")));
         Ui.gap(body,2);
-        body.addView(Ui.text(this,"v0.3 多特征识别体验版\n多特征识别与大小过滤仅在本应用画布生效。浮标可以在其他 App 上调参，但本版尚未过滤其他 App 的触摸。",12,Ui.MUTED));
+        body.addView(Ui.text(this,"v0.4 时序与手掌区域体验版\n多特征识别与大小过滤仅在本应用画布生效。浮标可以在其他 App 上调参，但本版尚未过滤其他 App 的触摸。",12,Ui.MUTED));
 
         Ui.gap(root,10);
         TextView note=Ui.text(this,"保存后，下次打开恢复上次配置",12,Ui.MUTED);
@@ -225,6 +245,7 @@ public final class MainActivity extends Activity {
             detail(card,"过滤强度",p.strengthName());
             detail(card,"识别策略",p.multiFeature?"多特征 · "+p.confirmationMs+" ms":"仅大小");
             if(p.calibratedAt>0)detail(card,"上次校准推荐",p.calibratedThreshold+" dp");
+            if(p.multiFeature)detail(card,"手掌区域",p.regionMemory?p.regionMarginDp+" dp / "+p.regionMemoryMs+" ms":"关闭");
             detail(card,"书写习惯",p.leftHand?"左手":"右手");Ui.gap(card,14);
             LinearLayout actions=Ui.row(this);
             addWeighted(actions,Ui.button(this,"重命名",false,()->nameDialog("重命名",p.name,name->{
@@ -322,7 +343,7 @@ public final class MainActivity extends Activity {
             .setPositiveButton("清空",(d,w)->canvas.clear()).setNegativeButton("取消",null).show()),true);
         addWeighted(controls,Ui.button(this,"调整参数",true,()->navigate("settings")),false);
         root.addView(controls);
-        Ui.gap(root,8);root.addView(Ui.text(this,"试写内容不保存。橙色触点尚未落笔；确认后补画，后续判为手掌可撤回整笔。",11,Ui.MUTED));
+        Ui.gap(root,8);root.addView(Ui.text(this,"试写内容不保存。灰框为手掌记忆区，虚框为关联区；橙色暂缓，绿色笔尖。区域会消退。",11,Ui.MUTED));
     }
     private void launchCalibration() {
         leaveDraft(()->startActivity(new Intent(this,CalibrationActivity.class)));
@@ -334,8 +355,8 @@ public final class MainActivity extends Activity {
             if(i==1)navigate("profiles");
             if(i==2){stopService(new Intent(this,FloatingService.class));FloatingService.running=false;Toast.makeText(this,"浮标已停止",Toast.LENGTH_SHORT).show();render();}
             if(i==4)launchCalibration();
-            if(i==3)new AlertDialog.Builder(this).setTitle("笔尖 0.3.0 · 多特征识别体验版")
-                .setMessage("已实现：多特征触点评分、笔画内锁定、待确认笔迹缓存与撤回、三步大小基线校准、本机参数保存、配置管理和浮标。\n\n防误触范围：只在本应用试写与校准预览画布中生效。多特征策略为实验性规则，不保证所有设备和触控笔均能区分。其他笔记 App 的触摸尚未过滤。\n\n不会创建全屏触摸遮罩。浮标可以从通知栏停止；本版不申请无障碍、网络或存储权限。")
+            if(i==3)new AlertDialog.Builder(this).setTitle("笔尖 0.4.0 · 时序与区域记忆体验版")
+                .setMessage("已实现：240 ms 时序窗口、统一采样、邻近触点特征、可衰减手掌区域记忆、笔画内锁定、待确认笔迹缓存与撤回、三步大小基线校准、本机参数保存、配置管理和浮标。\n\n防误触范围：只在本应用试写与校准预览画布中生效。多特征策略为实验性规则，不保证所有设备和触控笔均能区分。其他笔记 App 的触摸尚未过滤。\n\n不会创建全屏触摸遮罩。浮标可以从通知栏停止；本版不申请无障碍、网络或存储权限。")
                 .setPositiveButton("知道了",null).show();
         }).show();
     }

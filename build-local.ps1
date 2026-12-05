@@ -36,8 +36,8 @@ try {
     if ($LASTEXITCODE -ne 0) {throw 'Android 构建或检查失败。'}
     $releaseFolder=Join-Path $projectRoot 'releases'
     [System.IO.Directory]::CreateDirectory($releaseFolder) | Out-Null
-    Copy-Item -LiteralPath (Join-Path $projectRoot 'app\build\outputs\apk\debug\app-debug.apk') -Destination (Join-Path $releaseFolder 'PenTip-0.3.0-debug.apk') -Force
-    Write-Output (Join-Path $releaseFolder 'PenTip-0.3.0-debug.apk')
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'app\build\outputs\apk\debug\app-debug.apk') -Destination (Join-Path $releaseFolder 'PenTip-0.4.0-debug.apk') -Force
+    Write-Output (Join-Path $releaseFolder 'PenTip-0.4.0-debug.apk')
 } finally {
     if ($mappedDrive) {& subst.exe $mappedDrive /d}
 }

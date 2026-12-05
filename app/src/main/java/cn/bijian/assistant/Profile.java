@@ -12,6 +12,8 @@ public final class Profile {
     public boolean enabled = true;
     public boolean multiFeature=true;
     public int confirmationMs=80;
+    public boolean regionMemory=true,showPalmRegions=true;
+    public int regionMarginDp=24,regionMemoryMs=700;
     public boolean calibrationSizeSeparated=true;
     public long calibratedAt;
     public int calibratedThreshold;
@@ -23,7 +25,9 @@ public final class Profile {
         Profile p = new Profile(id, name);
         p.threshold = threshold; p.strength = strength;
         p.leftHand = leftHand; p.enabled = enabled;
-        p.multiFeature=multiFeature;p.confirmationMs=confirmationMs;p.calibrationSizeSeparated=calibrationSizeSeparated;
+        p.multiFeature=multiFeature;p.confirmationMs=confirmationMs;
+        p.regionMemory=regionMemory;p.showPalmRegions=showPalmRegions;
+        p.regionMarginDp=regionMarginDp;p.regionMemoryMs=regionMemoryMs;p.calibrationSizeSeparated=calibrationSizeSeparated;
         p.calibratedAt=calibratedAt;p.calibratedThreshold=calibratedThreshold;
         p.calibrationPen95=calibrationPen95;p.calibrationPalm10=calibrationPalm10;
         p.calibrationDevice=calibrationDevice;
@@ -34,6 +38,8 @@ public final class Profile {
         try {
             j.put("id", id); j.put("name", name); j.put("threshold", threshold);
             j.put("strength", strength); j.put("leftHand", leftHand); j.put("enabled", enabled);
+            j.put("regionMemory",regionMemory);j.put("showPalmRegions",showPalmRegions);
+            j.put("regionMarginDp",regionMarginDp);j.put("regionMemoryMs",regionMemoryMs);
             j.put("multiFeature",multiFeature);j.put("confirmationMs",confirmationMs);
             j.put("calibrationSizeSeparated",calibrationSizeSeparated);
             j.put("calibratedAt",calibratedAt);j.put("calibratedThreshold",calibratedThreshold);
@@ -48,6 +54,9 @@ public final class Profile {
         p.strength = Math.max(0, Math.min(2, j.optInt("strength", 1)));
         p.leftHand = j.optBoolean("leftHand", false);
         p.enabled = j.optBoolean("enabled", true);
+        p.regionMemory=j.optBoolean("regionMemory",true);p.showPalmRegions=j.optBoolean("showPalmRegions",true);
+        p.regionMarginDp=Math.max(8,Math.min(40,j.optInt("regionMarginDp",24)));
+        p.regionMemoryMs=Math.max(300,Math.min(1500,j.optInt("regionMemoryMs",700)));
         p.multiFeature=j.optBoolean("multiFeature",true);
         p.confirmationMs=Math.max(40,Math.min(160,j.optInt("confirmationMs",80)));
         p.calibrationSizeSeparated=j.optBoolean("calibrationSizeSeparated",true);

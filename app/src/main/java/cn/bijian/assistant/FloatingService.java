@@ -148,7 +148,7 @@ public final class FloatingService extends Service implements android.content.Sh
         View close=Ui.iconButton(this,"down","收起面板",this::showBubble);
         header.addView(close,new LinearLayout.LayoutParams(dp(44),dp(44)));content.addView(header);
         content.addView(Ui.text(this,"快捷调参 · 其他 App 尚未过滤",11,Ui.MUTED));
-        content.addView(Ui.text(this,current.multiFeature?"多特征 · "+current.confirmationMs+" ms":"仅大小模式",12,Ui.DEEP));Ui.gap(content,12);
+        content.addView(Ui.text(this,current.multiFeature?"多特征 · "+current.confirmationMs+" ms"+(current.regionMemory?" · 区域记忆":""):"仅大小模式",12,Ui.DEEP));Ui.gap(content,12);
         content.addView(Ui.bold(this,"接触大小阈值",14,Ui.TEXT));
         content.addView(Ui.slider(this,current.threshold,(value,end)->{
             if(!end){if(panelState!=null)panelState.setText("松手后保存");return;}

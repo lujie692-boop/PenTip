@@ -28,11 +28,15 @@ final class TestCanvas extends View {
     private MultiTouchRecognizer recognizer;
     private int samples;
     private long lastStatus;
+    private int lastRegionCount;
     public TestCanvas(Context c){this(c,new TextView(c));}
     TestCanvas(Context c,TextView status){this(c,status,null);}
     TestCanvas(Context c,TextView status,Profile preview) {
         super(c);this.status=status;store=new ProfileStore(c);previewProfile=preview==null?null:preview.copy();
         setContentDescription("试写画布。绿色触点为笔尖，橙色待确认，灰色忽略。试写内容不保存。");
+        // Reserve diagnostics height so new contacts cannot shift the canvas during writing.
+        status.setMinLines(7);status.setMaxLines(7);
+        status.setEllipsize(android.text.TextUtils.TruncateAt.END);
         setLayerType(View.LAYER_TYPE_SOFTWARE,null);
     }
     boolean hasActiveContacts(){return !active.isEmpty();}
@@ -58,12 +62,14 @@ final class TestCanvas extends View {
     private void configure(Profile p) {
         gestureProfile=p.copy();
         recognizer=new MultiTouchRecognizer(new MultiTouchRecognizer.Config(p.threshold,p.strength,
-            p.confirmationMs,p.leftHand,p.calibrationPen95));
+            p.confirmationMs,p.leftHand,p.calibrationPen95,p.regionMemory,p.regionMarginDp,p.regionMemoryMs));
     }
     private boolean sameConfig(Profile a,Profile b) {
         return a!=null&&a.id.equals(b.id)&&a.threshold==b.threshold&&a.strength==b.strength&&
             a.enabled==b.enabled&&a.multiFeature==b.multiFeature&&a.confirmationMs==b.confirmationMs&&
-            a.leftHand==b.leftHand&&a.calibrationPen95==b.calibrationPen95;
+            a.leftHand==b.leftHand&&a.calibrationPen95==b.calibrationPen95&&
+            a.regionMemory==b.regionMemory&&a.regionMarginDp==b.regionMarginDp&&
+            a.regionMemoryMs==b.regionMemoryMs&&a.showPalmRegions==b.showPalmRegions;
     }
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c);
@@ -72,6 +78,7 @@ final class TestCanvas extends View {
         paint.setColor(0xFFE2BDB0);c.drawLine(dp(24),0,dp(24),getHeight(),paint);
         paint.setColor(Ui.MUTED);paint.setTextSize(dp(13));paint.setStyle(Paint.Style.FILL);
         if(strokes.isEmpty())c.drawText("在这里试写，或放下手掌观察触点",dp(36),dp(28),paint);
+        drawRegions(c);
         for(Stroke s:strokes) {
             if(s.rejected||!s.accepted)continue;
             paint.setColor(Ui.TEXT);paint.setStrokeWidth(dp(2.2f));
@@ -89,11 +96,35 @@ final class TestCanvas extends View {
             c.drawText("#"+entry.getKey()+" "+(s.rejected?"忽略":s.accepted?"笔尖":"待确认"),s.x+rx+dp(3),s.y,paint);
         }
     }
+    private void drawRegions(Canvas canvas) {
+        if(!multi()||recognizer==null)return;
+        long now=android.os.SystemClock.uptimeMillis();
+        List<PalmRegionTracker.Region> remembered=recognizer.palmRegions(now);
+        if(lastRegionCount!=remembered.size()){
+            lastRegionCount=remembered.size();updateReadout(gestureProfile);
+        }
+        if(gestureProfile.showPalmRegions)for(PalmRegionTracker.Region r:remembered) {
+            float l=dp(r.left),t=dp(r.top),rr=dp(r.right),b=dp(r.bottom),margin=dp(r.margin);
+            paint.setPathEffect(null);paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(Math.round(24*r.weight),107,117,98));
+            canvas.drawRoundRect(l,t,rr,b,dp(6),dp(6),paint);
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(1));
+            paint.setColor(Color.argb(Math.round(140*r.weight),107,117,98));
+            canvas.drawRoundRect(l,t,rr,b,dp(6),dp(6),paint);
+            paint.setPathEffect(new DashPathEffect(new float[]{dp(5),dp(4)},0));
+            canvas.drawRoundRect(l-margin,t-margin,rr+margin,b+margin,dp(8),dp(8),paint);
+            paint.setPathEffect(null);paint.setStyle(Paint.Style.FILL);paint.setTextSize(dp(10));
+            canvas.drawText("手掌记忆",l+dp(4),t+dp(12),paint);
+        }
+        paint.setPathEffect(null);
+        if(!remembered.isEmpty())postInvalidateDelayed(40);
+    }
+
     @Override public boolean onTouchEvent(MotionEvent e) {
         if(getParent()!=null)getParent().requestDisallowInterceptTouchEvent(true);
         int action=e.getActionMasked();
         if(action==MotionEvent.ACTION_CANCEL) {
-            discardActive();if(recognizer!=null)recognizer.reset();
+            discardActive();if(recognizer!=null)recognizer.reset();lastRegionCount=0;
             status.setText("本次触点被系统取消，未保留笔迹");invalidate();return true;
         }
         Profile p=previewProfile==null?store.active():previewProfile;
@@ -166,6 +197,7 @@ final class TestCanvas extends View {
             }
         }
         if(multi()) {
+            recognizer.setBounds(getWidth()/density,getHeight()/density);
             recognizer.frame(time,inputs,ending);
             for(Map.Entry<Integer,Stroke> entry:active.entrySet()) {
                 Stroke s=entry.getValue();int id=entry.getKey();
@@ -182,12 +214,13 @@ final class TestCanvas extends View {
         float density=getResources().getDisplayMetrics().density;
         int n=0;
         for(Map.Entry<Integer,Stroke> entry:active.entrySet()) {
-            if(n++>=4){out.append("\n其余触点略");break;}
+            if(n++>=2){out.append("\n其余触点略");break;}
             Stroke s=entry.getValue();
             out.append(String.format(Locale.CHINA,"\n#%d · %.1f dp · %s%s",entry.getKey(),s.major/density,s.reason,
-                multi()?String.format(Locale.CHINA," · 评分 %.1f",s.score):""));
+                multi()?String.format(Locale.CHINA," · 评分 %.1f · 窗 %d",s.score,recognizer.windowSamples(entry.getKey())):""));
         }
-        if(multi())out.append("\n绿：笔尖  橙：待确认  灰：忽略；评分不是准确率");
+        if(multi())out.append("\n240 ms 窗口 / 20 ms 采样 · 手掌记忆区 ").append(recognizer.palmRegions(android.os.SystemClock.uptimeMillis()).size())
+            .append("\n绿：笔尖  橙：待确认  灰：忽略；评分不是准确率");
         if(samples>=MAX_SAMPLES)out.append("\n画布已满，请清空");
         status.setText(out);status.setTextColor(Ui.DEEP);
     }
